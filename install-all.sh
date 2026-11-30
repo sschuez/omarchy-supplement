@@ -18,6 +18,10 @@ bash ./install-dotfiles.sh
 bash ./install-overrides.sh
 bash ./install-keyboard.sh
 
+# My themes and their wallpapers, from omarchy-themes (after the dotfiles: same
+# ~/Code layout)
+bash ./install-themes.sh
+
 # Wi-Fi networks from 1Password (after the dotfiles: wifi-sync comes with them)
 bash ./install-wifi.sh
 
