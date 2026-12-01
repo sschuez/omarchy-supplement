@@ -104,7 +104,7 @@ it ends, however it ends.
 | `install-1password-cli.sh` | 1Password CLI (`op`), for secrets such as Rails master keys. Omarchy packages it. |
 | `install-cloud-clis.sh` | The command lines of the clouds my projects run on: `openstack` and `aws` for Infomaniak's Public Cloud (chalet), `exo` for Exoscale (submissio), the last through mise, since Arch doesn't package it. omarchy-dotfiles' `infomaniak` and `exoscale` run them with their keys from 1Password (see [Clouds](#clouds)). A step that fails (a mirror or GitHub out of reach) says so and the setup goes on; run it again afterwards. |
 | `install-ngrok.sh` | [ngrok](https://ngrok.com), a public URL for a local port (`ngrok http 3001`), from the AUR, or ngrok's own release in `~/.local/bin` when the AUR is out of reach (`ngrok update` updates that one). Its sign-in, `ngrok config add-authtoken <token>`, is once per machine and stays in `~/.config/ngrok/ngrok.yml`. A failed download says so and the setup goes on; run it again afterwards. |
-| `install-dotfiles.sh` | Clones omarchy-dotfiles to `~/Code/omarchy/dotfiles` and symlinks its packages into `~` with Stow. |
+| `install-dotfiles.sh` | Clones omarchy-dotfiles to `~/Code/omarchy/dotfiles` and symlinks its packages into `~` with Stow. The `trackpad` package only on a machine with a touchpad. |
 | `install-overrides.sh` | Adds one include line to each Omarchy config file that should load my overrides, and sets up the plugins and Claude Code hooks described below. |
 | `install-keyboard.sh` | Sets fcitx5 to US International to match Hyprland. Needs a running desktop session; skips otherwise. |
 | `install-themes.sh` | My Omarchy themes with their wallpapers: clones [omarchy-themes](https://github.com/sschuez/omarchy-themes) to `~/Code/omarchy/themes` and links each theme into `~/.config/omarchy/themes` (Hearth, Gruvbox Light Soft, Everforest Light Soft, Kanagawa Lotus, Solarized Light, Jellybeans). Milky Matcha, someone else's theme, is cloned from its own repo with my exact-colour files laid over it. Doesn't switch themes. |
@@ -167,6 +167,13 @@ After `omarchy plugin update io.github.thisisgm.omapods`, run
 `~/.config/omarchy/plugins/io.github.thisisgm.omapods/setup` again so the
 daemon matches.
 
+And it enables my Trackpad plugin (`stephen.trackpad`: pointer and scroll speed
+as sliders, four-finger gestures), where `install-dotfiles.sh` linked it. That
+script leaves the `trackpad` package out on a machine without a touchpad (a
+laptop's own, or a Magic Trackpad connected while it runs), so a desktop gets
+neither the plugin nor its gestures. The plugin and what it does are described
+in omarchy-dotfiles.
+
 And it links my two Herdr plugins, whose files come with omarchy-dotfiles'
 `herdr` package (Herdr only runs a plugin once it's linked):
 
@@ -195,7 +202,7 @@ aside (`*.bak.<timestamp>`) before linking. Currently
 Stow links a whole folder when the folder doesn't exist yet, which is wrong for
 folders other programs write into. `REAL_DIRS` in `install-dotfiles.sh` lists
 the ones created as real folders first, so only my files inside are linked:
-`~/.local/bin`, the workspaces widget's folder, `~/.claude/hooks`,
+`~/.local/bin`, the workspaces and Trackpad plugins' folders, `~/.claude/hooks`,
 `~/.config/herdr` (Herdr keeps its logs, session and plugin registry there)
 and `~/.config/systemd/user` (systemd puts its own links there when a unit is
 enabled).

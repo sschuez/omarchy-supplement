@@ -48,6 +48,19 @@ REAL_DIRS=(
   .config/herdr
   .config/systemd/user
 )
+# My Trackpad plugin (speed sliders, four-finger gestures) only goes on a
+# machine with a touchpad: a laptop's own, or a Magic Trackpad connected while
+# this runs. The Hyprland overrides load its gestures only where it's linked.
+has_touchpad() {
+  udevadm info --export-db 2>/dev/null | grep -qx 'E: ID_INPUT_TOUCHPAD=1'
+}
+if has_touchpad; then
+  PACKAGES+=(trackpad)
+  REAL_DIRS+=(.config/omarchy/plugins/stephen.trackpad)
+else
+  echo "No touchpad; leaving out the trackpad package"
+fi
+
 for dir in "${REAL_DIRS[@]}"; do
   [ -L "$HOME/$dir" ] && rm "$HOME/$dir" # a folder link from an earlier run
   mkdir -p "$HOME/$dir"

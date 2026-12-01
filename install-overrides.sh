@@ -4,8 +4,8 @@
 # - one include line per Omarchy config file (bash, Hyprland, XCompose, tmux),
 #   added only if it isn't there yet
 # - the cloned workspaces widget switched on in Omarchy's bar, my Window
-#   Overview plugin installed from its own repo, and the AirPods plugin with
-#   its daemon
+#   Overview plugin installed from its own repo, the AirPods plugin with
+#   its daemon, and my Trackpad plugin where there's a touchpad
 # - my Herdr plugins (Ctrl+h/j/k/l navigation, tab names) registered with Herdr
 # - Claude Code hooks merged into ~/.claude/settings.json, and its fullscreen
 #   renderer switched off, and my mods (claude-mods in omarchy-dotfiles)
@@ -56,13 +56,34 @@ tmux source-file ~/.config/tmux/tmux.conf >/dev/null 2>&1 || true
 omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
 omarchy plugin enable stephen.workspaces >/dev/null 2>&1 || true
 
+PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+
+# My Trackpad plugin (speed sliders, four-finger gestures), where
+# install-dotfiles.sh linked it: only on a machine with a touchpad.
+if [ -e "$PLUGINS_DIR/stephen.trackpad/manifest.json" ]; then
+  omarchy plugin enable stephen.trackpad >/dev/null 2>&1 || true
+fi
+
+# Install a shell plugin from its repo and switch it on. A copy that is already
+# there is left alone and only switched on. When it can't be installed
+# (offline, shell not running) it says so and the script goes on: run it again.
+add_plugin() {
+  local id="$1" url="$2"
+  if [ -e "$PLUGINS_DIR/$id" ]; then
+    omarchy plugin enable "$id" >/dev/null 2>&1 || true
+    echo "Already set up: $id"
+  elif ! omarchy plugin add "$url" --enable --yes; then
+    echo "Could not install $id; run this script again" >&2
+  fi
+}
+
 # Window Overview and its Alt+Tab switcher (keys are in the Hyprland overrides):
 # my own plugin, fetched from its own repo. A copy that is already there,
 # installed or linked for development, is left alone and only switched on.
 # A failure here (offline, shell not running) doesn't stop the rest of this
 # script; run it again later.
 WINDOW_OVERVIEW="io.github.sschuez.window-overview"
-WINDOW_OVERVIEW_DIR="$HOME/.config/omarchy/plugins/$WINDOW_OVERVIEW"
+WINDOW_OVERVIEW_DIR="$PLUGINS_DIR/$WINDOW_OVERVIEW"
 # A link to my working copy that points nowhere (the repos have moved): link
 # the copy next to this repo instead, or with none, remove it and install.
 if [ -L "$WINDOW_OVERVIEW_DIR" ] && [ ! -e "$WINDOW_OVERVIEW_DIR" ]; then
@@ -72,13 +93,7 @@ if [ -L "$WINDOW_OVERVIEW_DIR" ] && [ ! -e "$WINDOW_OVERVIEW_DIR" ]; then
     rm "$WINDOW_OVERVIEW_DIR"
   fi
 fi
-if [ -e "$WINDOW_OVERVIEW_DIR" ]; then
-  omarchy plugin enable "$WINDOW_OVERVIEW" >/dev/null 2>&1 || true
-  echo "Already set up: $WINDOW_OVERVIEW"
-else
-  omarchy plugin add https://github.com/sschuez/omarchy-window-overview --enable --yes ||
-    echo "Could not install $WINDOW_OVERVIEW; run this script again" >&2
-fi
+add_plugin "$WINDOW_OVERVIEW" https://github.com/sschuez/omarchy-window-overview
 
 # AirPods in the bar (battery per pod and case, listening modes):
 # thisisgm/omarchy-pods from the plugin marketplace. The plugin only draws the
@@ -87,14 +102,8 @@ fi
 # while the daemon is missing; update with `omarchy plugin update`, then run
 # setup again by hand. Failures here don't stop the rest of this script.
 AIRPODS="io.github.thisisgm.omapods"
-AIRPODS_DIR="$HOME/.config/omarchy/plugins/$AIRPODS"
-if [ -e "$AIRPODS_DIR" ]; then
-  omarchy plugin enable "$AIRPODS" >/dev/null 2>&1 || true
-  echo "Already set up: $AIRPODS"
-else
-  omarchy plugin add https://github.com/thisisgm/omarchy-pods --enable --yes ||
-    echo "Could not install $AIRPODS; run this script again" >&2
-fi
+AIRPODS_DIR="$PLUGINS_DIR/$AIRPODS"
+add_plugin "$AIRPODS" https://github.com/thisisgm/omarchy-pods
 if [ -x "$AIRPODS_DIR/setup" ] && [ ! -x "$HOME/.local/bin/librepods" ]; then
   "$AIRPODS_DIR/setup" ||
     echo "Could not build the AirPods daemon; run $AIRPODS_DIR/setup" >&2
