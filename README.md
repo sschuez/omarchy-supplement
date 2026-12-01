@@ -79,15 +79,20 @@ repo:
                      machine installs it from GitHub with omarchy plugin add)
 ```
 
-The scripts don't name that folder: they take the one this repo sits in and
-clone the others next to it. So it can live anywhere, as long as the repos
-stay together.
+The scripts don't name that folder: `setup-dir.sh` takes the one this repo
+sits in, and they clone the others next to it. So it can live anywhere, as
+long as the repos stay together and this one is named `supplement`. Under any
+other name (the old `~/Code/omarchy-supplement`) they stop and say how to
+move, rather than clone fresh copies.
 
-Many files in `~` are links into `dotfiles/` and `themes/`, and they break if
-a repo moves or a file in it is renamed. They're never kept up by hand: every
-install script makes its links afresh from where the repos are now, so after
-a move, run `install-all.sh` again. `check-links.sh` lists any link in `~`
-that points nowhere (it runs at the end of `install-all.sh`).
+Many things in `~` point into these repos: Stow's links into `dotfiles/`, the
+theme links into `themes/`, systemd's links that start my units at login, the
+Window Overview link and Claude Code's mods marketplace. They break when the
+repos move. None is kept up by hand: after a move, run `install-all.sh`
+again. It removes the dead links and makes them afresh, enables the units
+again, and registers the marketplace at its new place. `check-links.sh` lists
+any link into these repos that points nowhere; `install-all.sh` runs it when
+it ends, however it ends.
 
 ## Scripts
 
@@ -107,7 +112,8 @@ that points nowhere (it runs at the end of `install-all.sh`).
 | `install-brainfm.sh` | Brain.fm in the bar: clones my player ([brainfm-tui](https://github.com/sschuez/brainfm-tui), a private repo) to `~/Code/omarchy/brainfm-tui` and runs its installer, which sets up the `brainfm` command and the bar panel. Installs `mpv-mpris` so the media keys control it. Needs GitHub to know who you are (`gh auth login`); says so and skips otherwise. |
 | `install-google-drive.sh` | Google Drive as the folder `~/GoogleDrive`: installs rclone, signs in to Google once per machine (in the browser), mounts the folder (My Drive and the shared drives) now and at every login, and adds it to the Files sidebar. Needs the 1Password app signed in (my Google API client is kept there); says so and skips otherwise. See [Google Drive](#google-drive). |
 | `install-icloud-drive.sh` | iCloud Drive as the folder `~/iCloudDrive`, the same way: signs in to Apple in the terminal (Apple ID and password from 1Password, a code from the iPhone), mounts the folder now and at every login, and adds it to the Files sidebar. Apple's sign-in lasts 30 days: a notification then runs it again when clicked, for a new code. Needs the 1Password app signed in; says so and skips otherwise. See [iCloud Drive](#icloud-drive). |
-| `check-links.sh` | Lists any link in `~` that points nowhere, as after a repo moved; run `install-all.sh` again to remake them. Changes nothing. Runs last in `install-all.sh`. |
+| `check-links.sh` | Lists any link in `~` into these repos that points nowhere, as after a repo moved; run `install-all.sh` again to remake them. Changes nothing. `install-all.sh` runs it when it ends, however it ends. |
+| `setup-dir.sh` | Not run, but loaded by the scripts that clone or link the other repos: finds the folder they live in (see [Layout](#layout)). |
 
 ## How the overrides work
 

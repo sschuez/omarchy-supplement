@@ -13,7 +13,7 @@
 # Safe to re-run.
 set -e
 
-SETUP_DIR="$(cd "$(dirname "$0")/.." && pwd)"   # the folder holding this repo and its neighbours (~/Code/omarchy)
+source "$(dirname "$(realpath "$0")")/setup-dir.sh"   # sets SETUP_DIR (~/Code/omarchy)
 
 add_line() {
   local file="$1"
@@ -62,7 +62,17 @@ omarchy plugin enable stephen.workspaces >/dev/null 2>&1 || true
 # A failure here (offline, shell not running) doesn't stop the rest of this
 # script; run it again later.
 WINDOW_OVERVIEW="io.github.sschuez.window-overview"
-if [ -e "$HOME/.config/omarchy/plugins/$WINDOW_OVERVIEW" ]; then
+WINDOW_OVERVIEW_DIR="$HOME/.config/omarchy/plugins/$WINDOW_OVERVIEW"
+# A link to my working copy that points nowhere (the repos have moved): link
+# the copy next to this repo instead, or with none, remove it and install.
+if [ -L "$WINDOW_OVERVIEW_DIR" ] && [ ! -e "$WINDOW_OVERVIEW_DIR" ]; then
+  if [ -d "$SETUP_DIR/window-overview" ]; then
+    ln -sfn "$SETUP_DIR/window-overview" "$WINDOW_OVERVIEW_DIR"
+  else
+    rm "$WINDOW_OVERVIEW_DIR"
+  fi
+fi
+if [ -e "$WINDOW_OVERVIEW_DIR" ]; then
   omarchy plugin enable "$WINDOW_OVERVIEW" >/dev/null 2>&1 || true
   echo "Already set up: $WINDOW_OVERVIEW"
 else
@@ -190,8 +200,22 @@ fi
 if ! command -v claude >/dev/null 2>&1; then
   echo "Claude Code isn't installed; skipping its mods"
 else
+  # After the repos have moved, Claude Code still knows the marketplace at its
+  # old path and refuses the new one ("already added from a different
+  # source"): forget it and install again from here.
+  claude_mods="$SETUP_DIR/dotfiles/claude-mods"
+  install_claude_mod() {
+    local output
+    output=$(claude plugin install "$1" --marketplace "$claude_mods" 2>&1) && return 0
+    if grep -q "different source" <<<"$output"; then
+      claude plugin marketplace remove omarchy-dotfiles >/dev/null 2>&1 || true
+      output=$(claude plugin install "$1" --marketplace "$claude_mods" 2>&1) && return 0
+    fi
+    echo "$output" >&2
+    return 1
+  }
   for claude_mod in context-bar; do
-    if claude plugin install "$claude_mod" --marketplace "$SETUP_DIR/dotfiles/claude-mods" >/dev/null 2>&1; then
+    if install_claude_mod "$claude_mod"; then
       echo "Installed: Claude Code mod $claude_mod"
     else
       echo "Could not install the Claude Code mod $claude_mod; run this script again" >&2

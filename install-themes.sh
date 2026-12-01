@@ -15,7 +15,7 @@
 set -e
 
 REPO_URL="https://github.com/sschuez/omarchy-themes.git"
-SETUP_DIR="$(cd "$(dirname "$0")/.." && pwd)"   # the folder holding this repo and its neighbours (~/Code/omarchy)
+source "$(dirname "$(realpath "$0")")/setup-dir.sh"   # sets SETUP_DIR (~/Code/omarchy)
 REPO_DIR="$SETUP_DIR/themes"
 THEMES_DIR="$HOME/.config/omarchy/themes"
 THEMES=(hearth gruvbox-light-soft everforest-light-soft kanagawa-lotus solarized-light jellybeans)   # add more as you create them

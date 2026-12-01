@@ -6,6 +6,10 @@
 set -e                # stop at the first error
 cd "$(dirname "$0")"  # run from this repo's folder, wherever we're called from
 
+# At the end, however it ends (a failed step, Ctrl+C at a sign-in): report any
+# link into these repos that points nowhere. Changes nothing.
+trap 'bash ./check-links.sh || true' EXIT
+
 # Programs (order matters: Stow must exist before the dotfiles step)
 bash ./install-stow.sh
 bash ./install-postgres.sh
@@ -35,5 +39,3 @@ bash ./install-google-drive.sh
 # ID, password and a code from the iPhone, in the terminal.
 bash ./install-icloud-drive.sh
 
-# Last: report any link in ~ that points nowhere (changes nothing)
-bash ./check-links.sh || true

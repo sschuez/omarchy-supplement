@@ -4,7 +4,7 @@
 set -e
 
 REPO_URL="https://github.com/sschuez/omarchy-dotfiles.git"
-SETUP_DIR="$(cd "$(dirname "$0")/.." && pwd)"   # the folder holding this repo and its neighbours (~/Code/omarchy)
+source "$(dirname "$(realpath "$0")")/setup-dir.sh"   # sets SETUP_DIR (~/Code/omarchy)
 REPO_DIR="$SETUP_DIR/dotfiles"
 PACKAGES=(bash hypr omarchy xcompose tmux nvim mise herdr bin claude rclone wifi clouds)   # add more as you create them
 
@@ -53,7 +53,41 @@ for dir in "${REAL_DIRS[@]}"; do
   mkdir -p "$HOME/$dir"
 done
 
+# After the repos have moved, the links Stow made before point nowhere, and
+# Stow refuses to replace a link it doesn't take for its own. So dead links at
+# a path this repo provides are removed first, and Stow makes them afresh.
+# systemd's links that start my units at login point into this repo too:
+# dead ones are removed and remade by enabling the unit again after stowing.
+for package in "${PACKAGES[@]}"; do
+  while IFS= read -r -d '' path; do
+    target="$HOME/${path#"$REPO_DIR/$package/"}"
+    if [ -L "$target" ] && [ ! -e "$target" ]; then rm "$target"; fi
+  done < <(find "$REPO_DIR/$package" -mindepth 1 -print0)
+done
+reenable=()
+for link in "$HOME"/.config/systemd/user/*.wants/*; do
+  [ -L "$link" ] && [ ! -e "$link" ] || continue
+  unit=$(basename "$link")
+  if compgen -G "$REPO_DIR/*/.config/systemd/user/$unit" >/dev/null; then
+    rm "$link"
+    reenable+=("$unit")
+  fi
+done
+
 for package in "${PACKAGES[@]}"; do
   echo "Stowing $package"
   stow --restow --dir="$REPO_DIR" --target="$HOME" "$package"
 done
+
+# Restowing removes and remakes the links for a moment, and Hyprland reloads
+# when its files change: if it caught that moment it skipped my overrides
+# (keys, Caps Lock as Ctrl). Reload now that every link is back.
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+  hyprctl reload >/dev/null
+fi
+
+if [ ${#reenable[@]} -gt 0 ]; then
+  echo "Starting at login again: ${reenable[*]}"
+  systemctl --user daemon-reload
+  systemctl --user enable "${reenable[@]}"
+fi
