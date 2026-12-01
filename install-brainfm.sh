@@ -13,7 +13,8 @@
 set -e
 
 REPO_URL="https://github.com/sschuez/brainfm-tui.git"
-REPO_DIR="$HOME/Code/brainfm-tui"
+SETUP_DIR="$(cd "$(dirname "$0")/.." && pwd)"   # the folder holding this repo and its neighbours (~/Code/omarchy)
+REPO_DIR="$SETUP_DIR/brainfm-tui"
 
 # It plays through mpv; mpv-mpris lets the media keys and the bar pause and skip it.
 omarchy pkg add mpv mpv-mpris

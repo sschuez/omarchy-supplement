@@ -13,6 +13,8 @@
 # Safe to re-run.
 set -e
 
+SETUP_DIR="$(cd "$(dirname "$0")/.." && pwd)"   # the folder holding this repo and its neighbours (~/Code/omarchy)
+
 add_line() {
   local file="$1"
   local line="$2"
@@ -189,7 +191,7 @@ if ! command -v claude >/dev/null 2>&1; then
   echo "Claude Code isn't installed; skipping its mods"
 else
   for claude_mod in context-bar; do
-    if claude plugin install "$claude_mod" --marketplace "$HOME/Code/omarchy-dotfiles/claude-mods" >/dev/null 2>&1; then
+    if claude plugin install "$claude_mod" --marketplace "$SETUP_DIR/dotfiles/claude-mods" >/dev/null 2>&1; then
       echo "Installed: Claude Code mod $claude_mod"
     else
       echo "Could not install the Claude Code mod $claude_mod; run this script again" >&2

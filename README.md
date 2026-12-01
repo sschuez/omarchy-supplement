@@ -17,8 +17,8 @@ installs and wires them up.
    1Password approval if a step needs it:
 
    ```sh
-   git clone https://github.com/sschuez/omarchy-supplement ~/Code/omarchy-supplement
-   ~/Code/omarchy-supplement/install-all.sh
+   git clone https://github.com/sschuez/omarchy-supplement ~/Code/omarchy/supplement
+   ~/Code/omarchy/supplement/install-all.sh
    ```
 
 3. Per project, restore the secrets that aren't in git from 1Password, e.g.
@@ -33,12 +33,12 @@ installs and wires them up.
    is saved to the vault by itself, with a notification.
 5. Google Drive (`~/GoogleDrive`) waits for 1Password in the same way, and
    then for a Google sign-in. Run
-   `~/Code/omarchy-supplement/install-google-drive.sh` and sign in to Google in
+   `~/Code/omarchy/supplement/install-google-drive.sh` and sign in to Google in
    the browser window it opens (see [Google Drive](#google-drive)).
    iCloud Drive (`~/iCloudDrive`) waits for 1Password too, and is the last
    thing `install-all.sh` asks for: a code from the iPhone, in the terminal.
    Press Ctrl+C to leave it for later, and run
-   `~/Code/omarchy-supplement/install-icloud-drive.sh` then (see
+   `~/Code/omarchy/supplement/install-icloud-drive.sh` then (see
    [iCloud Drive](#icloud-drive)).
 6. Ruby versions installed **before** this ran don't have `ruby-lsp` yet
    (Neovim's Ruby language server). Install it once in each:
@@ -50,7 +50,7 @@ installs and wires them up.
    off. Host development only needs the Postgres container this sets up.
 8. Brain.fm in the bar comes from a private repo, so its step is skipped
    until GitHub knows who you are: run `gh auth login`, then
-   `~/Code/omarchy-supplement/install-brainfm.sh`. Sign in to Brain.fm in the
+   `~/Code/omarchy/supplement/install-brainfm.sh`. Sign in to Brain.fm in the
    panel (`Super+B`) afterwards.
 9. Pair the AirPods in a terminal, not from the bar's Bluetooth panel: the
    panel picks up one of their rotating Bluetooth LE addresses, which connects
@@ -64,6 +64,31 @@ Every script is idempotent: running it again changes nothing that's already
 set up. Re-run `install-all.sh` any time, for example after `omarchy refresh`
 has reset a config file and dropped an include line.
 
+## Layout
+
+Everything for setting up a machine lives in one folder, each part its own
+repo:
+
+```
+~/Code/omarchy/
+  supplement/        this repo: the install scripts (start here)
+  dotfiles/          omarchy-dotfiles: my config files, as Stow packages
+  themes/            omarchy-themes: my Omarchy themes and their wallpapers
+  brainfm-tui/       my Brain.fm player (private)
+  window-overview/   my Window Overview shell plugin (my working copy; a new
+                     machine installs it from GitHub with omarchy plugin add)
+```
+
+The scripts don't name that folder: they take the one this repo sits in and
+clone the others next to it. So it can live anywhere, as long as the repos
+stay together.
+
+Many files in `~` are links into `dotfiles/` and `themes/`, and they break if
+a repo moves or a file in it is renamed. They're never kept up by hand: every
+install script makes its links afresh from where the repos are now, so after
+a move, run `install-all.sh` again. `check-links.sh` lists any link in `~`
+that points nowhere (it runs at the end of `install-all.sh`).
+
 ## Scripts
 
 | Script | Does |
@@ -74,14 +99,15 @@ has reset a config file and dropped an include line.
 | `install-1password-cli.sh` | 1Password CLI (`op`), for secrets such as Rails master keys. Omarchy packages it. |
 | `install-cloud-clis.sh` | The command lines of the clouds my projects run on: `openstack` and `aws` for Infomaniak's Public Cloud (chalet), `exo` for Exoscale (submissio), the last through mise, since Arch doesn't package it. omarchy-dotfiles' `infomaniak` and `exoscale` run them with their keys from 1Password (see [Clouds](#clouds)). A step that fails (a mirror or GitHub out of reach) says so and the setup goes on; run it again afterwards. |
 | `install-ngrok.sh` | [ngrok](https://ngrok.com), a public URL for a local port (`ngrok http 3001`), from the AUR, or ngrok's own release in `~/.local/bin` when the AUR is out of reach (`ngrok update` updates that one). Its sign-in, `ngrok config add-authtoken <token>`, is once per machine and stays in `~/.config/ngrok/ngrok.yml`. A failed download says so and the setup goes on; run it again afterwards. |
-| `install-dotfiles.sh` | Clones omarchy-dotfiles to `~/Code/omarchy-dotfiles` and symlinks its packages into `~` with Stow. |
+| `install-dotfiles.sh` | Clones omarchy-dotfiles to `~/Code/omarchy/dotfiles` and symlinks its packages into `~` with Stow. |
 | `install-overrides.sh` | Adds one include line to each Omarchy config file that should load my overrides, and sets up the plugins and Claude Code hooks described below. |
 | `install-keyboard.sh` | Sets fcitx5 to US International to match Hyprland. Needs a running desktop session; skips otherwise. |
-| `install-themes.sh` | My Omarchy themes with their wallpapers: clones [omarchy-themes](https://github.com/sschuez/omarchy-themes) to `~/Code/omarchy-themes` and links each theme into `~/.config/omarchy/themes` (Hearth, Gruvbox Light Soft, Everforest Light Soft, Kanagawa Lotus, Solarized Light, Jellybeans). Milky Matcha, someone else's theme, is cloned from its own repo with my exact-colour files laid over it. Doesn't switch themes. |
+| `install-themes.sh` | My Omarchy themes with their wallpapers: clones [omarchy-themes](https://github.com/sschuez/omarchy-themes) to `~/Code/omarchy/themes` and links each theme into `~/.config/omarchy/themes` (Hearth, Gruvbox Light Soft, Everforest Light Soft, Kanagawa Lotus, Solarized Light, Jellybeans). Milky Matcha, someone else's theme, is cloned from its own repo with my exact-colour files laid over it. Doesn't switch themes. |
 | `install-wifi.sh` | Adds the Wi-Fi networks kept in 1Password to this machine, with `wifi-sync pull` from omarchy-dotfiles, and starts `wifi-sync.service`, which saves a newly joined network there. Needs the 1Password app signed in and its CLI integration turned on; says so and goes on otherwise. |
-| `install-brainfm.sh` | Brain.fm in the bar: clones my player ([brainfm-tui](https://github.com/sschuez/brainfm-tui), a private repo) to `~/Code/brainfm-tui` and runs its installer, which sets up the `brainfm` command and the bar panel. Installs `mpv-mpris` so the media keys control it. Needs GitHub to know who you are (`gh auth login`); says so and skips otherwise. |
+| `install-brainfm.sh` | Brain.fm in the bar: clones my player ([brainfm-tui](https://github.com/sschuez/brainfm-tui), a private repo) to `~/Code/omarchy/brainfm-tui` and runs its installer, which sets up the `brainfm` command and the bar panel. Installs `mpv-mpris` so the media keys control it. Needs GitHub to know who you are (`gh auth login`); says so and skips otherwise. |
 | `install-google-drive.sh` | Google Drive as the folder `~/GoogleDrive`: installs rclone, signs in to Google once per machine (in the browser), mounts the folder (My Drive and the shared drives) now and at every login, and adds it to the Files sidebar. Needs the 1Password app signed in (my Google API client is kept there); says so and skips otherwise. See [Google Drive](#google-drive). |
 | `install-icloud-drive.sh` | iCloud Drive as the folder `~/iCloudDrive`, the same way: signs in to Apple in the terminal (Apple ID and password from 1Password, a code from the iPhone), mounts the folder now and at every login, and adds it to the Files sidebar. Apple's sign-in lasts 30 days: a notification then runs it again when clicked, for a new code. Needs the 1Password app signed in; says so and skips otherwise. See [iCloud Drive](#icloud-drive). |
+| `check-links.sh` | Lists any link in `~` that points nowhere, as after a repo moved; run `install-all.sh` again to remake them. Changes nothing. Runs last in `install-all.sh`. |
 
 ## How the overrides work
 

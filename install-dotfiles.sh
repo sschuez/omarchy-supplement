@@ -4,7 +4,8 @@
 set -e
 
 REPO_URL="https://github.com/sschuez/omarchy-dotfiles.git"
-REPO_DIR="$HOME/Code/omarchy-dotfiles"
+SETUP_DIR="$(cd "$(dirname "$0")/.." && pwd)"   # the folder holding this repo and its neighbours (~/Code/omarchy)
+REPO_DIR="$SETUP_DIR/dotfiles"
 PACKAGES=(bash hypr omarchy xcompose tmux nvim mise herdr bin claude rclone wifi clouds)   # add more as you create them
 
 # Files we own outright instead of overlaying (relative to ~). Omarchy ships its

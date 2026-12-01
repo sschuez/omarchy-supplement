@@ -34,3 +34,6 @@ bash ./install-google-drive.sh
 # iCloud Drive at ~/iCloudDrive, the same way. Its first run asks for the Apple
 # ID, password and a code from the iPhone, in the terminal.
 bash ./install-icloud-drive.sh
+
+# Last: report any link in ~ that points nowhere (changes nothing)
+bash ./check-links.sh || true
