@@ -174,13 +174,15 @@ laptop's own, or a Magic Trackpad connected while it runs), so a desktop gets
 neither the plugin nor its gestures. The plugin and what it does are described
 in omarchy-dotfiles.
 
-And it links my two Herdr plugins, whose files come with omarchy-dotfiles'
+And it links my three Herdr plugins, whose files come with omarchy-dotfiles'
 `herdr` package (Herdr only runs a plugin once it's linked):
 
 - `navigate-plugin`: `Ctrl+h/j/k/l` across panes and Neovim splits, like tmux.
   The keys are in Herdr's config; until the plugin is linked they do nothing.
 - `tabs-plugin`: tab names like tmux's automatic-rename (`2 nvim`). Its shell
   hook is at the end of `~/.config/bash/aliases`; open a new terminal for it.
+- `lasttab-plugin`: closing a tab goes back to the tab you came from, as
+  tmux's `kill-window` does, not to the tab next to it.
 
 Linking is repeated on every run, which also repairs a link after the dotfiles
 folder has moved, and the tabs that are open get their names right away. Where

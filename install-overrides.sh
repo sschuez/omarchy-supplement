@@ -109,7 +109,7 @@ if [ -x "$AIRPODS_DIR/setup" ] && [ ! -x "$HOME/.local/bin/librepods" ]; then
     echo "Could not build the AirPods daemon; run $AIRPODS_DIR/setup" >&2
 fi
 
-# Herdr: my two plugins. Their files come with the herdr dotfiles package, but
+# Herdr: my three plugins. Their files come with the herdr dotfiles package, but
 # Herdr only runs a plugin once it's linked. Linking works without Herdr
 # running and is safe to repeat (it also repairs a link to a folder that has
 # moved). Failures here don't stop the rest of this script.
@@ -119,6 +119,8 @@ fi
 #   tabs-plugin      Tab names like tmux's automatic-rename: "2 nvim". Its
 #                    shell hook is at the end of ~/.config/bash/aliases; open
 #                    a new terminal for it.
+#   lasttab-plugin   Closing a tab goes back to the tab you came from, as
+#                    tmux's kill-window does, not to the tab next to it.
 if ! command -v herdr >/dev/null 2>&1; then
   echo "Herdr isn't installed; skipping its plugins"
 else
@@ -149,7 +151,7 @@ else
   fi
   rm -rf "$HOME/.local/state/$HERDR_OLD_RENAME"
 
-  for herdr_plugin in navigate tabs; do
+  for herdr_plugin in navigate tabs lasttab; do
     herdr_id="stephen.$herdr_plugin"
     herdr_dir="$HOME/.config/herdr/$herdr_plugin-plugin"
     if [ ! -f "$herdr_dir/herdr-plugin.toml" ]; then
